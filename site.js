@@ -76,9 +76,11 @@
 
   // ---------- la dernière version et les notes de version, lues sur GitHub à chaque visite ----------
   let rels = null;
+  // le numéro affiché (3.4.901 → 3.4.9.1) : même calcul que NeoDyme/app/version.js
+  const verShow = t => { const m = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(String(t || '')); if (!m) return String(t || '').replace(/^v/, ''); const [a, b, c] = m.slice(1).map(Number); if (!(a > 3 || (a === 3 && (b > 4 || (b === 4 && c >= 900))))) return a + '.' + b + '.' + c; return a + '.' + b + '.' + Math.floor(c / 100) + (c % 100 ? '.' + c % 100 : ''); };
   function dlInfo() {
     if (!rels || !rels.length) return;
-    const r = rels[0], exe = (r.assets || []).find(a => /\.exe$/i.test(a.name)), v = r.tag_name.replace(/^v/, '');
+    const r = rels[0], exe = (r.assets || []).find(a => /\.exe$/i.test(a.name)), v = verShow(r.tag_name);
     document.querySelectorAll('.dlInfo').forEach(e => e.textContent = UI[lang].ver + ' ' + v + (exe ? ' · ' + Math.round(exe.size / 1048576) + ' ' + UI[lang].size : ''));
     if (exe) document.querySelectorAll('[data-dl]').forEach(a => a.href = exe.browser_download_url);   // le bouton télécharge directement l'installateur
     // l'appli Android et la version Linux : montrées seulement si la dernière version les contient
@@ -94,7 +96,7 @@
     $('news').innerHTML = rels.slice(0, 5).map((r, i) => {
       const lines = part(r.body).split(/\r?\n/).map(l => l.trim()).filter(l => /^[-*] /.test(l)).map(l => `<li>${md(l.slice(2))}</li>`).join('');
       const d = new Date(r.published_at).toLocaleDateString(UI[lang].date, { day: 'numeric', month: 'long', year: 'numeric' });
-      return `<article class="rel frame${i ? '' : ' latest'}"><h3>NEODEX ${esc(r.tag_name.replace(/^v/, ''))}<span>${esc(ascii(d))}</span></h3>${lines ? `<ul>${lines}</ul>` : ''}</article>`;
+      return `<article class="rel frame${i ? '' : ' latest'}"><h3>NEODEX ${esc(verShow(r.tag_name))}<span>${esc(ascii(d))}</span></h3>${lines ? `<ul>${lines}</ul>` : ''}</article>`;
     }).join('');
   }
   // versions.json : écrit à chaque sortie (outils-publication/versions-site.js) ; l'API de GitHub n'est qu'un secours (60 lectures par heure et par adresse)
